@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Only Gesture",
+  "description": "마우스 제스처 하나 쓰려고 설치했는데 쓸데없는 기능이 너무 많아서 직접 만들었습니다. 제스처만 됩니다. 앞으로도 그럴 겁니다.",
+  "version": "1.0.1",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Only Gesture · 제스처 편집"
+  },
+  "options_page": "options.html",
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "sessions"],
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["model.js", "recognizer.js", "content.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }]
+}

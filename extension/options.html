@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Only Gesture · 내 제스처</title>
+  <link rel="icon" href="icons/mark.svg">
+  <link rel="stylesheet" href="options.css">
+  <script defer src="model.js"></script>
+  <script defer src="recognizer.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="editor.js"></script>
+  <script defer src="options.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand" lang="en"><img alt="" width="35" height="35" src="icons/mark.svg">Only Gesture</div>
+      <div class="tools">
+        <button id="practice" class="plain" data-icon="test">제스처 연습</button>
+        <span class="divider"></span>
+        <button id="settings" class="plain" data-icon="settings" aria-label="설정">설정</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <button id="paused" hidden>모든 제스처가 꺼져 있습니다. 다시 켜기</button>
+    <div class="workspace">
+      <aside class="library" aria-label="제스처 목록">
+        <div class="bar">
+          <h1>내 제스처 <span id="count"></span></h1>
+          <button id="add" class="btn primary" data-icon="plus">새 제스처</button>
+        </div>
+        <label class="search" data-icon="search">
+          <input id="search" type="search" placeholder="제스처 검색" aria-label="제스처 검색" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div id="list"></div>
+      </aside>
+      <form id="editor" novalidate>
+        <div class="bar">
+          <h2 id="editorTitle">제스처 편집</h2>
+          <label class="toggle"><span id="activeText">사용 중</span><input type="checkbox" role="switch" id="active" checked aria-label="이 제스처 사용"></label>
+        </div>
+        <div class="board">
+          <div class="pad" id="drawPad" aria-label="제스처 그리기"></div>
+          <div class="pad-caption" id="padCaption" data-icon="mouse" data-size="16">오른쪽 버튼을 누른 채 여기에 그려 보세요</div>
+          <div class="drawing-tools">
+            <div id="inputKeys" class="keys" aria-live="polite"></div>
+            <div id="keypad">
+              <button type="button" class="square key-L" title="왼쪽" aria-label="왼쪽" data-icon="arrow"></button>
+              <button type="button" class="square key-U" title="위" aria-label="위" data-icon="arrow"></button>
+              <button type="button" class="square key-D" title="아래" aria-label="아래" data-icon="arrow"></button>
+              <button type="button" class="square key-R" title="오른쪽" aria-label="오른쪽" data-icon="arrow"></button>
+              <span class="divider"></span>
+              <button type="button" class="square" id="undo" title="마지막 방향 지우기" aria-label="마지막 방향 지우기" data-icon="undo"></button>
+              <button type="button" class="square" id="clear" title="모두 지우기" aria-label="모두 지우기" data-icon="eraser"></button>
+            </div>
+          </div>
+        </div>
+        <p class="error" id="conflict" role="alert"></p>
+        <div class="fields">
+          <label class="field">실행 동작
+            <span class="select" data-icon="down"><select id="action"></select></span>
+          </label>
+          <label class="field"><span>표시 이름 <small>선택</small></span><input id="name" type="text" maxlength="64" autocomplete="off" placeholder="동작 이름 사용"></label>
+          <label class="field" id="urlField" hidden>웹사이트 주소<input type="url" id="url" placeholder="https://example.com" maxlength="4096" autocomplete="off"></label>
+        </div>
+        <footer>
+          <button type="button" class="plain destructive" id="delete" data-icon="delete" data-size="17">삭제</button>
+          <div class="tools">
+            <button type="button" class="btn" id="cancel">취소</button>
+            <button type="submit" class="btn primary" id="save" data-icon="check">저장</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </main>
+
+  <dialog id="trainer" aria-labelledby="trainerTitle">
+    <header><h2 id="trainerTitle">제스처 연습</h2><button class="square" data-dismiss data-icon="close" aria-label="닫기"></button></header>
+    <p>오른쪽 버튼을 누르고 그려 보세요. 실제 동작은 실행되지 않습니다.</p>
+    <div class="pad" id="testPad"></div>
+    <div id="result" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="preferences" aria-labelledby="preferencesTitle">
+    <header><h2 id="preferencesTitle">제스처 설정</h2><button class="square" data-dismiss data-icon="close" aria-label="닫기"></button></header>
+    <div class="body">
+      <label class="bar">전체 제스처 사용<input type="checkbox" role="switch" id="enabled"></label>
+      <label class="bar">마우스 궤적 표시<input type="checkbox" role="switch" id="trail"></label>
+      <label class="bar">동작 이름 표시<input type="checkbox" role="switch" id="hints"></label>
+      <div>
+        <label class="bar" for="threshold">방향 인식 거리<output id="distance"></output></label>
+        <input type="range" id="threshold" min="8" max="48" step="1">
+        <p>거리가 짧을수록 작은 움직임에도 반응합니다.</p>
+      </div>
+      <hr>
+      <div class="tools">
+        <button class="btn" id="export" data-icon="download" data-size="16">내보내기</button>
+        <button class="btn" id="import" data-icon="upload" data-size="16">가져오기</button>
+        <input type="file" accept="application/json,.json" hidden id="file">
+        <button class="plain destructive" id="reset">기본값 복원</button>
+      </div>
+      <p class="error" role="alert" id="settingsError"></p>
+      <p class="note"><kbd>Shift</kbd>를 누른 채 조작하면 제스처를 건너뜁니다. 그리는 중에는 <kbd>Esc</kbd>로 취소할 수 있습니다.</p>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="question">
+    <form method="dialog">
+      <h2 id="question"></h2>
+      <p id="warning"></p>
+      <div class="tools"><button class="btn" value="cancel" autofocus>취소</button><button class="btn primary" id="yes" value="ok"></button></div>
+    </form>
+  </dialog>
+  <div id="toast" popover="manual" role="status"></div>
+</body>
+</html>
