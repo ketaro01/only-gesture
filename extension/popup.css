@@ -1,0 +1,15 @@
+:root { background: white; }
+body { width: 356px; }
+header { padding: 13px 15px 13px 20px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 18px; gap: 8px; }
+.brand img { width: 28px; height: 28px; }
+#settings { font-size: 13px; gap: 6px; padding: 7px 8px; }
+main { padding: 14px 20px 16px; }
+h1 { font-size: 18px; margin-bottom: 14px; }
+#gestureControls { gap: 13px; }
+.colors { margin-top: 8px; padding-block: 9px; }
+#threshold { margin-block: 9px 3px; }
+#distanceHelp { font-size: 13px; }
+#error { margin-top: 12px; }
+#edit { width: 100%; margin-top: 14px; }
+#edit span { display: flex; }

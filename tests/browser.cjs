@@ -3,6 +3,8 @@
 // node tests/browser.cjs — Playwright와 설치된 Chrome 필요. 사용자 프로필을 사용하지 않는다.
 const assert = require("node:assert/strict");
 const path = require("node:path");
+// Chrome이 팝업을 일반 탭과 다른 종류의 대상으로 먼저 알릴 수 있다.
+process.env.PW_CHROMIUM_ATTACH_TO_OTHER = "1";
 const { chromium, errors } = require("playwright");
 
 const origin = "https://only-gesture.test";
@@ -182,16 +184,7 @@ async function exercise(context) {
   ]);
   console.log("통과  새 탭 제스처 등록, 웹 주소 동작으로 수정, 비활성화");
 
-  // 툴바 버튼으로 설정을 직접 열고 편집 테스트는 초기 상태에서 시작한다.
-  await worker.evaluate(() => chrome.storage.local.remove("state"));
-  const { targetInfos } = await browser.send("Target.getTargets", { filter: [{ type: "tab" }] });
-  assert.equal(targetInfos.length, 1);
-  const [options] = await Promise.all([
-    context.waitForEvent("page"),
-    browser.send("Extensions.triggerAction", { id, targetId: targetInfos[0].targetId }),
-  ]);
-  await options.waitForURL(`chrome-extension://${id}/options.html`);
-  console.log("통과  툴바 버튼으로 설정 화면 바로 열기");
+  const options = await require("./popup.cjs")({ browser, id, page, session, worker });
   await require("./options.cjs")(options);
 }
 

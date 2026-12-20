@@ -23,6 +23,9 @@
   };
   const actions = Object.assign({}, ...Object.values(groups));
   const needsUrl = action => Object.hasOwn(groups['웹사이트'], action);
+  const defaultPointerColor = '#008776';
+  const isHexColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+  const getHintColor = state => state.hintUsePointerColor ? state.pointerColor : state.hintColor;
 
   function defaults() {
     const gestures = [
@@ -33,7 +36,10 @@
     ].map(([pattern, action]) => ({
       id: `mouse-${pattern}`, pattern, action, enabled: true, name: '', url: '',
     }));
-    return { enabled: true, trail: true, hints: true, threshold: 20, gestures };
+    return {
+      enabled: true, trail: true, pointerColor: defaultPointerColor,
+      hints: true, hintUsePointerColor: true, hintColor: defaultPointerColor, threshold: 20, gestures,
+    };
   }
 
   function label(g) {
@@ -79,6 +85,13 @@
         !['enabled', 'trail', 'hints'].every(key => typeof state[key] === 'boolean')) {
       throw new Error('설정 형식이 올바르지 않습니다.');
     }
+    const {
+      enabled, trail, pointerColor = defaultPointerColor,
+      hints, hintUsePointerColor = true, hintColor = pointerColor, threshold,
+    } = state;
+    if (!isHexColor(pointerColor)) throw new Error('포인터 색상은 #RRGGBB 형식으로 입력하세요.');
+    if (typeof hintUsePointerColor !== 'boolean') throw new Error('메시지 색상 연동 설정이 올바르지 않습니다.');
+    if (!isHexColor(hintColor)) throw new Error('제스처 메시지 색상은 #RRGGBB 형식으로 입력하세요.');
     const gestures = [];
     const ids = new Set();
     for (const g of state.gestures) {
@@ -88,8 +101,7 @@
       const { id, pattern, action, enabled, name, url } = g;
       gestures.push({ id, pattern, action, enabled, name, url: needsUrl(action) ? url : '' });
     }
-    const { enabled, trail, hints, threshold } = state;
-    return { enabled, trail, hints, threshold, gestures };
+    return { enabled, trail, pointerColor, hints, hintUsePointerColor, hintColor, threshold, gestures };
   }
 
   const storage = globalThis.chrome?.storage?.local;
@@ -106,6 +118,9 @@
   function readStoredState(value) {
     if (value == null) return defaults();
     const { storageVersion = 1, ...state } = readGestures(value);
+    if (!isHexColor(state.pointerColor)) state.pointerColor = defaultPointerColor;
+    if (typeof state.hintUsePointerColor !== 'boolean') state.hintUsePointerColor = true;
+    if (!isHexColor(state.hintColor)) state.hintColor = state.pointerColor;
     if (storageVersion >= currentStorageVersion || !Array.isArray(state.gestures)) return state;
 
     // 다른 활성 조합이 남는 경우에만 이전 버전의 미수정 기본값을 정리한다.
@@ -149,6 +164,6 @@
 
   Object.assign(OG, {
     groups, actions, directions, needsUrl, defaults, label, arrows: pattern => [...pattern].map(d => directions[d]).join(' '),
-    checkGesture, validate, readState, update, watchState,
+    defaultPointerColor, getHintColor, checkGesture, validate, readState, update, watchState,
   });
 })();

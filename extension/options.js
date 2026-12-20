@@ -1,5 +1,7 @@
 'use strict';
 let state, toastTimer;
+const renderPreferences = OG.bindPreferences(commit);
+
 function toast(message) {
   $('toast').textContent = message;
   $('toast').showPopover();
@@ -23,9 +25,8 @@ function confirmChange(question, warning, button, destructive = false) {
 
 function render(next) {
   state = next;
-  for (const key of ['enabled', 'hints', 'trail']) $(key).checked = state[key];
-  $('threshold').value = state.threshold;
-  $('distance').textContent = state.threshold + ' px';
+  renderPreferences(state);
+  OG.styleHint($('result'), OG.getHintColor(state));
   $('paused').hidden = state.enabled;
   $('count').textContent = state.gestures.length;
   renderList();
@@ -144,18 +145,24 @@ function selectInitial() {
   select(compact ? state.gestures[0] : example || state.gestures[0]);
 }
 $('paused').onclick = () => commit(s => ({ ...s, enabled: true }));
-// 설정을 변경하면 저장소를 구독하는 모든 탭에 즉시 반영한다.
-$('settings').onclick = () => {
+
+function openPreferences() {
   $('settingsError').textContent = '';
   $('preferences').showModal();
-};
-for (const key of ['enabled', 'trail', 'hints', 'threshold']) {
-  $(key).onchange = () => {
-    const value = key === 'threshold' ? $(key).valueAsNumber : $(key).checked;
-    commit(s => ({ ...s, [key]: value }));
-  };
 }
-$('threshold').oninput = () => { $('distance').textContent = $('threshold').value + ' px'; };
+$('settings').onclick = openPreferences;
+
+function showSection() {
+  const section = location.hash;
+  if (section !== '#settings' && section !== '#edit') return;
+  history.replaceState(null, '', location.pathname);
+  if ($('confirm').open) return;
+  $('trainer').close();
+  if (section === '#settings') openPreferences();
+  else $('preferences').close();
+}
+window.addEventListener('hashchange', showSection);
+showSection();
 
 $('reset').onclick = async () => {
   if (await confirmChange('기본값으로 복원할까요?', '추가하거나 수정한 제스처와 모든 설정이 기본값으로 바뀝니다. 필요하면 먼저 설정을 내보내세요.', '복원', true)) {

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Only Gesture · 제스처 설정</title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="model.js"></script>
+  <script defer src="trail.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="preferences.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand" lang="en"><img alt="" width="28" height="28" src="icons/mark.svg">Only Gesture</div>
+    <button class="plain" id="settings" data-icon="settings" title="전체 제스처 설정 열기">설정</button>
+  </header>
+  <main>
+    <h1>제스처 설정</h1>
+    <fieldset id="gestureControls" aria-label="제스처 설정" disabled></fieldset>
+    <p class="error" id="error" role="alert"></p>
+    <button class="btn primary" id="edit">내 제스처 편집<span data-icon="arrow"></span></button>
+  </main>
+</body>
+</html>

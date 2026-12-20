@@ -28,10 +28,10 @@
     hint.style.cssText = `
       display: none; position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%);
       width: max-content; max-width: 80%; box-sizing: border-box; overflow-wrap: anywhere;
-      color: white; background: rgba(7,48,43,.96); border: 1px solid #008776;
-      border-radius: 14px; padding: 12px 20px; text-align: center;
-      font: 600 16px/1.5 system-ui, sans-serif; box-shadow: 0 6px 28px #061b1642;
+      border: 1px solid currentColor; border-radius: 14px; padding: 12px 20px; text-align: center;
+      font: 600 16px/1.5 system-ui, sans-serif; box-shadow: 0 6px 28px #0003;
     `;
+    OG.styleHint(hint, OG.getHintColor(state));
     root.append(hint);
     document.documentElement.append(host);
     overlay = { host, root, hint };
@@ -46,31 +46,15 @@
     if (duration) hideTimer = setTimeout(hide, duration);
   }
 
-  function appendPoint(line, x, y) {
-    const point = line.ownerSVGElement.createSVGPoint();
-    point.x = x;
-    point.y = y;
-    line.points.appendItem(point);
-  }
-
   function draw(x, y) {
     const view = feedback();
-    if (!view.line) {
-      const ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg");
-      svg.style.cssText = "position: absolute; inset: 0; width: 100%; height: 100%";
-      const line = document.createElementNS(ns, "polyline");
-      line.style.cssText = "fill: none; stroke: #008776; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round";
-      svg.append(line);
-      appendPoint(line, stroke.x, stroke.y);
-      view.root.prepend(svg);
-      view.line = line;
+    if (!view.trail) {
+      view.trail = OG.createTrail(state.pointerColor);
+      view.trail.svg.style.cssText = "position: absolute; inset: 0; width: 100%; height: 100%";
+      view.trail.addPoint(stroke.x, stroke.y);
+      view.root.prepend(view.trail.svg);
     }
-    const points = view.line.points;
-    const last = points.getItem(points.numberOfItems - 1);
-    if (Math.abs(last.x - x) + Math.abs(last.y - y) >= 2) {
-      appendPoint(view.line, x, y);
-    }
+    view.trail.addPoint(x, y);
   }
 
   function advance(event) {

@@ -13,7 +13,6 @@ function setup(action, options = {}) {
   const state = { enabled: true, gestures: [gesture] };
   const calls = [];
   let listener;
-  let click;
   const results = {
     "tabs.query": [{ id: 93, index: 2 }, tab, { id: 25, index: 1 }],
     "tabs.getZoom": 1,
@@ -25,7 +24,6 @@ function setup(action, options = {}) {
     return results[method];
   };
   const chrome = {
-    action: { onClicked: { addListener(fn) { click = fn; } } },
     runtime: {
       id: "og",
       onMessage: { addListener(fn) { listener = fn; } },
@@ -41,15 +39,8 @@ function setup(action, options = {}) {
     const message = { type: "perform", pattern: gesture.pattern, ...changes };
     assert.equal(listener(message, source, resolve), true);
   });
-  return { send, click, calls, state, results };
+  return { send, calls, state, results };
 }
-
-test("제스처가 꺼져 있어도 툴바 아이콘은 설정 화면을 바로 연다", async () => {
-  const { click, calls, state } = setup("back");
-  state.enabled = false;
-  await click();
-  assert.deepEqual(calls, [["runtime.openOptionsPage"]]);
-});
 
 test("저장한 제스처와 발신 탭 기준으로만 실행한다", async () => {
   const { send, calls, state } = setup("back");

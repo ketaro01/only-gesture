@@ -100,8 +100,6 @@ async function perform(message, sender) {
   await execute(tab, gesture);
 }
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
-
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type !== "perform") return;
   perform(message, sender).then(

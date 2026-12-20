@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="options.css">
   <script defer src="model.js"></script>
   <script defer src="recognizer.js"></script>
+  <script defer src="trail.js"></script>
   <script defer src="ui.js"></script>
+  <script defer src="preferences.js"></script>
   <script defer src="editor.js"></script>
   <script defer src="options.js"></script>
 </head>
@@ -87,14 +89,7 @@
   <dialog id="preferences" aria-labelledby="preferencesTitle">
     <header><h2 id="preferencesTitle">제스처 설정</h2><button class="square" data-dismiss data-icon="close" aria-label="닫기"></button></header>
     <div class="body">
-      <label class="bar">전체 제스처 사용<input type="checkbox" role="switch" id="enabled"></label>
-      <label class="bar">마우스 궤적 표시<input type="checkbox" role="switch" id="trail"></label>
-      <label class="bar">동작 이름 표시<input type="checkbox" role="switch" id="hints"></label>
-      <div>
-        <label class="bar" for="threshold">방향 인식 거리<output id="distance"></output></label>
-        <input type="range" id="threshold" min="8" max="48" step="1">
-        <p>거리가 짧을수록 작은 움직임에도 반응합니다.</p>
-      </div>
+      <fieldset id="gestureControls" aria-label="제스처 설정" disabled></fieldset>
       <hr>
       <div class="tools">
         <button class="btn" id="export" data-icon="download" data-size="16">내보내기</button>

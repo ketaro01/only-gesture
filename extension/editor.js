@@ -74,12 +74,9 @@ const editor = (() => {
 
 // 편집 및 연습 영역 모두 페이지에서 사용하는 동일한 인식기를 사용한다.
 function attachPad(node, change, current) {
-  let pointer, pen, line, bounds, previous;
+  let pointer, pen, trail, bounds, previous;
   function addPoint(event) {
-    const point = line.ownerSVGElement.createSVGPoint();
-    point.x = event.clientX - bounds.left;
-    point.y = event.clientY - bounds.top;
-    line.points.appendItem(point);
+    trail.addPoint(event.clientX - bounds.left, event.clientY - bounds.top);
   }
   node.oncontextmenu = e => e.preventDefault();
   node.onpointerdown = event => {
@@ -91,9 +88,10 @@ function attachPad(node, change, current) {
     pen = OG.createRecognizer(state.threshold);
     pen.start(event.clientX, event.clientY);
     node.classList.add('drawing');
-    node.innerHTML = '<svg class="pen"><polyline fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></svg>';
-    line = node.querySelector('polyline');
-    bounds = line.ownerSVGElement.getBoundingClientRect();
+    trail = OG.createTrail(state.pointerColor);
+    trail.svg.classList.add('pen');
+    node.replaceChildren(trail.svg);
+    bounds = trail.svg.getBoundingClientRect();
     addPoint(event);
   };
   function move(event) {
@@ -107,6 +105,7 @@ function attachPad(node, change, current) {
   node.onlostpointercapture = event => {
     if (pointer !== event.pointerId) return;
     pointer = undefined;
+    trail = null;
     node.classList.remove('drawing');
     change(pen.pattern || previous);
   };
